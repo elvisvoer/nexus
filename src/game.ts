@@ -1,5 +1,6 @@
 export const BOARD_SIZE = 9;
-export type Ball = 1 | 2 | 3 | 4 | 5 | 6;
+export type Ball = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export const RAINBOW_BALL: Ball = 7;
 export type CellValue = 0 | Ball;
 
 export interface Cell {
@@ -142,26 +143,34 @@ export class NexusGame {
     const toClear = new Set<string>();
 
     for (const [rowStep, colStep] of directions) {
-      const line: Cell[] = [{ row, col }];
+      const candidates: Ball[] =
+        ball === RAINBOW_BALL
+          ? [1, 2, 3, 4, 5, 6, RAINBOW_BALL]
+          : [ball];
 
-      for (const sign of [-1, 1] as const) {
-        let nextRow = row + rowStep * sign;
-        let nextCol = col + colStep * sign;
-        while (
-          nextRow >= 0 &&
-          nextRow < BOARD_SIZE &&
-          nextCol >= 0 &&
-          nextCol < BOARD_SIZE &&
-          this.board[nextRow][nextCol] === ball
-        ) {
-          line.push({ row: nextRow, col: nextCol });
-          nextRow += rowStep * sign;
-          nextCol += colStep * sign;
+      for (const candidate of candidates) {
+        const line: Cell[] = [{ row, col }];
+
+        for (const sign of [-1, 1] as const) {
+          let nextRow = row + rowStep * sign;
+          let nextCol = col + colStep * sign;
+          while (
+            nextRow >= 0 &&
+            nextRow < BOARD_SIZE &&
+            nextCol >= 0 &&
+            nextCol < BOARD_SIZE &&
+            (this.board[nextRow][nextCol] === candidate ||
+              this.board[nextRow][nextCol] === RAINBOW_BALL)
+          ) {
+            line.push({ row: nextRow, col: nextCol });
+            nextRow += rowStep * sign;
+            nextCol += colStep * sign;
+          }
         }
-      }
 
-      if (line.length >= 5) {
-        for (const cell of line) toClear.add(`${cell.row}:${cell.col}`);
+        if (line.length >= 5) {
+          for (const cell of line) toClear.add(`${cell.row}:${cell.col}`);
+        }
       }
     }
 
@@ -183,6 +192,7 @@ export class NexusGame {
   }
 
   randomBall(): Ball {
+    if (Math.random() < 1 / 21) return RAINBOW_BALL;
     return (Math.floor(Math.random() * 6) + 1) as Ball;
   }
 

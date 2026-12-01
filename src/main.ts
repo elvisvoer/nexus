@@ -2,6 +2,7 @@ import "./styles.css";
 import {
   BOARD_SIZE,
   NexusGame,
+  RAINBOW_BALL,
   type Ball,
   type Cell,
   type CellValue,
@@ -101,6 +102,7 @@ const ballImages = [
   assetUrl("yellow.png"),
   assetUrl("purple.png"),
   assetUrl("bleau.png"),
+  assetUrl("rainbow.png"),
 ];
 
 const ballNames: Record<Ball, string> = {
@@ -110,6 +112,7 @@ const ballNames: Record<Ball, string> = {
   4: "Yellow",
   5: "Purple",
   6: "Cyan",
+  7: "Rainbow",
 };
 let upcomingBalls: Ball[] = [
   game.randomBall(),
@@ -147,7 +150,7 @@ function isBall(value: unknown): value is Ball {
     typeof value === "number" &&
     Number.isInteger(value) &&
     value >= 1 &&
-    value <= 6
+    value <= RAINBOW_BALL
   );
 }
 
